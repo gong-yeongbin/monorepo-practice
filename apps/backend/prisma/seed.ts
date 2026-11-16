@@ -69,7 +69,7 @@ const TRACKER_SEEDS = [
 		// (sub4·sub5만 미치환 리터럴로 돌아와 소문자 매크로 표기임을 알 수 있다).
 		name: 'singular',
 		tracking_url:
-			'https://singularassist.sng.link/{pid}/{app_id}?idfa={idfa}&aifa={gaid}&pcid={campaignId}&pscn={campaignName}&pcn={campaignName}&cl={click_id}&sub1={token}&sub2={view_code}&sub3={sub3}&sub5={sub5}',
+			'https://singularassist.sng.link/{pid}/{app_id}?idfa={idfa}&aifa={gaid}&pcid={campaignId}&pscn={campaignName}&pcn={campaignName}&cl={click_id}&sub1={token}&sub2={view_code}&sub3={sub3}&sub5={sub5}&pshid={view_code}',
 		install_postback_url:
 			'http://api.mecrosspro.com/singular/install?attribution_ip={ATTRIBUTION_IP}&os_version={OS_VERSION}&app_version={APP_VERSION}&idfa={IDFA}&idfv={IDFV}&gaid={AIFA}&attribution_country={ATTRIBUTION_COUNTRY}&platform={PLATFORM}&time={TIME}&utc={UTC}&click_time={CLICK_TIME}&click_utc={CLICK_UTC}&sub1={sub1}&sub2={sub2}&sub3={sub3}&sub4={sub4}&sub5={sub5}',
 		event_postback_url:
