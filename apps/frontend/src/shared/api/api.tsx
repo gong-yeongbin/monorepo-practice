@@ -406,6 +406,24 @@ const getTrackers = async () => {
 	return res.data.data.map(mapTrackerRow);
 };
 
+// 트래커 템플릿 수정. backend가 전체 교체라 4개 필드를 모두 보낸다.
+const updateTracker = async (info: {
+	idx: string;
+	name: string;
+	trackerTrackingUrlTemplate: string;
+	mecrossPostbackInstallUrlTemplate: string;
+	mecrossPostbackEventUrlTemplate: string;
+}) => {
+	const { idx, name, trackerTrackingUrlTemplate, mecrossPostbackInstallUrlTemplate, mecrossPostbackEventUrlTemplate } = info;
+	const res = await axiosInstance.patch(`/trackers/${idx}`, {
+		name,
+		tracking_url: trackerTrackingUrlTemplate,
+		install_postback_url: mecrossPostbackInstallUrlTemplate,
+		event_postback_url: mecrossPostbackEventUrlTemplate,
+	});
+	return mapTrackerRow(res.data.data);
+};
+
 const getAdvertisers = async () => {
 	const res = await axiosInstance.get(`/advertisers`);
 	return res.data.data.map(mapAdvertiserRow);
@@ -575,6 +593,7 @@ export const api = {
 	getMedia,
 	createMedia,
 	getTrackers,
+	updateTracker,
 	getAdvertisers,
 	getDaily,
 	getDailyDetail,

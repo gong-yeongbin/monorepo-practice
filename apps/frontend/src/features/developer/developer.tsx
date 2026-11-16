@@ -1,4 +1,4 @@
-// 개발자 전용 화면 — 사용자 목록·가입 승인·로그인 기록(보안 감사)과 트래킹 수용 모드를 관리한다
+// 개발자 전용 화면 — 사용자 목록·가입 승인·로그인 기록(보안 감사)·매체 추가·트래킹 수용 모드·트래커 템플릿 URL을 관리한다
 import React, { useEffect, useMemo } from 'react';
 import { observer } from 'mobx-react';
 import { Table as EmptyTable, Tabs } from 'antd';
@@ -9,6 +9,7 @@ import UserTable, { UserColumns } from '@/features/developer/user-table';
 import LoginHistoryTable from '@/features/developer/login-history-table';
 import TrackingModePanel from '@/features/developer/tracking-mode-panel';
 import MediaForm from '@/features/developer/media-form';
+import TrackerTemplateTable from '@/features/developer/tracker-template-table';
 import { api } from '@/shared/api/api';
 
 const Developer = observer(() => {
@@ -31,6 +32,9 @@ const Developer = observer(() => {
 		[advertising],
 	);
 
+	// 트래커 관리 화면(/tracker)과 같은 쿼리 키라 저장 후 invalidate가 양쪽에 반영된다
+	const { data: trackers } = useQuery({ queryKey: ['trackers'], queryFn: api.getTrackers });
+
 	const pending = useMemo(() => (users ?? []).filter((user: UserColumns) => !user.approved), [users]);
 
 	const renderTable = (rows: UserColumns[]) =>
@@ -47,6 +51,7 @@ const Developer = observer(() => {
 						{ key: 'login-history', label: '로그인 기록', children: <LoginHistoryTable /> },
 						{ key: 'media', label: '매체 추가', children: <MediaForm /> },
 						{ key: 'tracking', label: '트래킹 제어', children: <TrackingModePanel /> },
+						{ key: 'trackers', label: '트래커 템플릿', children: trackers?.length > 0 ? <TrackerTemplateTable data={trackers} /> : <EmptyTable /> },
 					]}
 				/>
 			</TableContainer>
