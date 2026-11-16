@@ -5,6 +5,7 @@ import { GetTrackerUseCase } from '@tracker/application/get-tracker.use-case';
 import { CreateTrackerUseCase } from '@tracker/application/create-tracker.use-case';
 import { UpdateTrackerUseCase } from '@tracker/application/update-tracker.use-case';
 import { DeleteTrackerUseCase } from '@tracker/application/delete-tracker.use-case';
+import { ROLES_KEY } from '@auth/presentation/roles.decorator';
 
 describe('TrackerController', () => {
 	const listTrackerUseCase = { execute: jest.fn() } as unknown as ListTrackerUseCase;
@@ -44,6 +45,11 @@ describe('TrackerController', () => {
 
 		await controller.update({ id: 1 }, body);
 		expect(updateTrackerUseCase.execute).toHaveBeenCalledWith(1, body);
+	});
+
+	it('update는 DEVELOPER만 허용한다(클래스 레벨 DEVELOPER·ADMIN을 덮는다)', () => {
+		expect(Reflect.getMetadata(ROLES_KEY, controller.update)).toEqual(['DEVELOPER']);
+		expect(Reflect.getMetadata(ROLES_KEY, TrackerController)).toEqual(['DEVELOPER', 'ADMIN']);
 	});
 
 	it('delete는 삭제 use-case에 id를 위임한다', async () => {

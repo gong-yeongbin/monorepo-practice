@@ -189,7 +189,7 @@ CORS_ORIGIN="http://localhost:3000"
 | advertiser | ADMIN 이상 | GET, POST `/advertisers`, GET, PATCH, DELETE `/advertisers/:id` |
 | advertising | ADMIN 이상<br>(`GET /advertising/:id`만 USER 이상) | GET, POST `/advertising`, GET, PUT, DELETE `/advertising/:id`, POST `/advertising/:id/image`. 단건 조회는 대시보드 상세 화면의 InfoCard가 쓰므로 USER에게도 열려 있다 |
 | media | ADMIN 이상<br>(`POST /media`만 DEVELOPER) | GET, POST `/media`, GET, PATCH, DELETE `/media/:id`. 매체 등록은 프론트 개발자 메뉴에서만 하므로 생성만 DEVELOPER로 좁혔다 |
-| tracker | ADMIN 이상 | GET, POST `/trackers`, GET, PATCH, DELETE `/trackers/:id` |
+| tracker | ADMIN 이상<br>(`PATCH /trackers/:id`만 DEVELOPER) | GET, POST `/trackers`, GET, PATCH, DELETE `/trackers/:id`. 템플릿 수정은 개발자 메뉴의 트래커 템플릿 탭에서만 한다 |
 | campaign | ADMIN 이상 | GET, POST `/campaigns`, GET, PATCH, DELETE `/campaigns/:id` |
 | config | ADMIN 이상 | GET, PATCH `/config/:campaignId` |
 | tracking-mode | DEVELOPER | GET, PATCH `/tracking-mode`. 점검·긴급 차단 스위치 — `open`(정상)·`half`(평균 절반만 통과)·`closed`(전부 503). 값은 Redis에 있고 각 태스크가 3초 캐시하므로 반영에 최대 3초 걸린다 |

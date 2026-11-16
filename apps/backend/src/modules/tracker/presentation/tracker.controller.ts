@@ -51,7 +51,9 @@ export class TrackerController {
 		return this.createTrackerUseCase.execute(body);
 	}
 
+	// 템플릿 수정은 개발자 메뉴 전용이라 ADMIN을 뺀다(클래스 레벨 @Roles를 메서드 레벨이 덮는다)
 	@Patch(':id')
+	@Roles('DEVELOPER')
 	@ApiOperation({ summary: 'tracker 수정 (전체 교체)' })
 	@ApiWrappedResponse({ status: 200, description: '수정 성공', type: TrackerResponse })
 	@ApiResponse({ status: 400, description: '요청 값 검증 실패' })
