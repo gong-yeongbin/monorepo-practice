@@ -10,6 +10,7 @@ import {
 	STREAM_LINGER_MS_DEFAULT,
 	STREAM_MAX_DELIVERIES,
 	STREAM_READ_COUNT,
+	STREAM_STALE_CONSUMER_IDLE_MS,
 } from '@infra/stream/redis-stream.constants';
 
 // 핸들러 계약: 개별 건 실패는 내부에서 격리(Promise.allSettled)하고, 배치 전체를 재처리해야 하는
@@ -65,6 +66,7 @@ export class StreamConsumer implements OnApplicationBootstrap, OnApplicationShut
 			const client = this.redis.duplicate({ enableAutoPipelining: false });
 			this.blocking.set(stream, client);
 			await this.ensureGroup(stream, client);
+			await this.removeStaleConsumers(stream, client);
 			// 스트림별로 독립 루프를 돌린다(await 하지 않아 서로 블로킹하지 않음). shutdown에서 완료를 기다리기 위해 보관한다.
 			this.loops.push(this.consume(stream, client));
 		}
@@ -93,6 +95,32 @@ export class StreamConsumer implements OnApplicationBootstrap, OnApplicationShut
 			await client.xgroup('CREATE', stream, this.groupId, '$', 'MKSTREAM');
 		} catch (error) {
 			if (!(error instanceof Error && error.message.includes('BUSYGROUP'))) throw error;
+		}
+	}
+
+	// 태스크가 뜰 때마다 컨슈머 이름이 새로 생기고(호스트명·PID) 그룹에서 지워지지 않으므로, 기동 시 죽은 이름을 정리한다.
+	// pending이 남은 컨슈머는 지우지 않는다 — DELCONSUMER는 그 PEL을 버려 미처리 메시지가 영구 유실된다.
+	// (그 pending은 XAUTOCLAIM이 살아 있는 컨슈머로 옮기므로 다음 기동 때 0이 되어 지워진다.)
+	// 청소는 부가 기능이라 실패해도 소비 시작을 막지 않는다.
+	private async removeStaleConsumers(stream: string, client: Redis) {
+		try {
+			const consumers = (await client.xinfo('CONSUMERS', stream, this.groupId)) as unknown[][];
+			let removed = 0;
+			for (const fields of consumers) {
+				const info = new Map<string, unknown>();
+				for (let i = 0; i < fields.length; i += 2) info.set(String(fields[i]), fields[i + 1]);
+
+				const name = String(info.get('name'));
+				if (name === this.consumerName) continue;
+				if (Number(info.get('idle')) < STREAM_STALE_CONSUMER_IDLE_MS) continue;
+				if (Number(info.get('pending')) > 0) continue;
+
+				await client.xgroup('DELCONSUMER', stream, this.groupId, name);
+				removed += 1;
+			}
+			if (removed) this.logger.log(`stream '${stream}' 죽은 컨슈머 ${removed}개를 정리했습니다`);
+		} catch (error) {
+			this.logger.warn(`stream '${stream}' 죽은 컨슈머 정리에 실패했습니다: ${String(error)}`);
 		}
 	}
 

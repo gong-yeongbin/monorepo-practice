@@ -23,3 +23,7 @@ export const STREAM_MAXLEN_DEFAULT = 100_000;
 // XAUTOCLAIM으로 회수할 최소 유휴 시간(ms)과, 이 횟수 이상 전달된 메시지를 폐기(poison pill 차단)하는 임계
 export const STREAM_CLAIM_MIN_IDLE_MS_DEFAULT = 60_000;
 export const STREAM_MAX_DELIVERIES = 3;
+
+// 이 시간 이상 아무 명령도 보내지 않았고 pending이 없는 컨슈머는 죽은 것으로 보고 그룹에서 지운다.
+// 살아 있는 컨슈머는 BLOCK(5초)마다 XREADGROUP을 호출하므로 idle이 이 값에 근접할 수 없다.
+export const STREAM_STALE_CONSUMER_IDLE_MS = 60 * 60 * 1000;

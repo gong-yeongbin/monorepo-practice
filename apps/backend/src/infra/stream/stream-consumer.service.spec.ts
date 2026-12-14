@@ -8,6 +8,7 @@ describe('StreamConsumer', () => {
 	// 소비 명령은 공유 클라이언트가 아니라 duplicate된 블로킹 전용 연결로 나간다
 	const blocking = {
 		xgroup: jest.fn(),
+		xinfo: jest.fn(),
 		xreadgroup: jest.fn(),
 		xautoclaim: jest.fn(),
 		xpending: jest.fn(),
@@ -43,6 +44,7 @@ describe('StreamConsumer', () => {
 		redis.duplicate.mockReturnValue(blocking);
 		redis.quit.mockResolvedValue('OK');
 		blocking.xgroup.mockResolvedValue('OK');
+		blocking.xinfo.mockResolvedValue([]);
 		blocking.xautoclaim.mockResolvedValue(['0-0', []]);
 		blocking.xreadgroup.mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve(null), 0)));
 		blocking.xpending.mockResolvedValue([]);
@@ -173,6 +175,46 @@ describe('StreamConsumer', () => {
 		await consumer.onApplicationShutdown();
 
 		expect(redis.duplicate).toHaveBeenCalledTimes(2);
+	});
+
+	describe('죽은 컨슈머 정리', () => {
+		const consumerInfo = (name: string, pending: number, idle: number) => ['name', name, 'pending', pending, 'idle', idle, 'inactive', idle];
+		const HOUR = 60 * 60 * 1000;
+
+		const bootstrap = async (consumers: unknown[][]) => {
+			const consumer = await createConsumer({ REDIS_STREAM_CONSUMER: 'me' });
+			consumer.register('tracking', jest.fn());
+			blocking.xinfo.mockResolvedValue(consumers);
+			await consumer.onApplicationBootstrap();
+			await consumer.onApplicationShutdown();
+		};
+
+		it('idle이 길고 pending이 없는 컨슈머만 DELCONSUMER로 지운다', async () => {
+			await bootstrap([consumerInfo('dead', 0, 2 * HOUR), consumerInfo('busy', 3, 2 * HOUR), consumerInfo('alive', 0, 5000)]);
+
+			expect(blocking.xinfo).toHaveBeenCalledWith('CONSUMERS', 'tracking', 'mecross-system');
+			expect(blocking.xgroup).toHaveBeenCalledWith('DELCONSUMER', 'tracking', 'mecross-system', 'dead');
+			expect(blocking.xgroup).not.toHaveBeenCalledWith('DELCONSUMER', 'tracking', 'mecross-system', 'busy');
+			expect(blocking.xgroup).not.toHaveBeenCalledWith('DELCONSUMER', 'tracking', 'mecross-system', 'alive');
+		});
+
+		it('자기 자신은 idle이 길어도 지우지 않는다', async () => {
+			await bootstrap([consumerInfo('me', 0, 2 * HOUR)]);
+
+			expect(blocking.xgroup).not.toHaveBeenCalledWith('DELCONSUMER', expect.anything(), expect.anything(), 'me');
+		});
+
+		it('정리에 실패해도 소비는 시작된다', async () => {
+			const consumer = await createConsumer();
+			consumer.register('tracking', jest.fn());
+			blocking.xinfo.mockRejectedValue(new Error('boom'));
+
+			await consumer.onApplicationBootstrap();
+			await waitLoop();
+			await consumer.onApplicationShutdown();
+
+			expect(blocking.xreadgroup).toHaveBeenCalled();
+		});
 	});
 
 	it('APP_ROLE=api면 블로킹 연결을 만들지 않고 소비 루프도 시작하지 않는다', async () => {
