@@ -12,6 +12,7 @@ describe('StreamConsumer', () => {
 		xautoclaim: jest.fn(),
 		xpending: jest.fn(),
 		xack: jest.fn(),
+		xdel: jest.fn(),
 		quit: jest.fn(),
 		disconnect: jest.fn(),
 	};
@@ -46,6 +47,7 @@ describe('StreamConsumer', () => {
 		blocking.xreadgroup.mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve(null), 0)));
 		blocking.xpending.mockResolvedValue([]);
 		blocking.xack.mockResolvedValue(1);
+		blocking.xdel.mockResolvedValue(1);
 		blocking.quit.mockResolvedValue('OK');
 	});
 
@@ -69,6 +71,7 @@ describe('StreamConsumer', () => {
 
 		expect(handler).toHaveBeenCalledWith(['m1', 'm2']);
 		expect(blocking.xack).toHaveBeenCalledWith('tracking', 'mecross-system', '1-0', '1-1');
+		expect(blocking.xdel).toHaveBeenCalledWith('tracking', '1-0', '1-1');
 	});
 
 	it('첫 읽기가 COUNT 미만이면 추가로 모아 한 배치로 처리한다', async () => {
@@ -124,6 +127,7 @@ describe('StreamConsumer', () => {
 
 		expect(handler).toHaveBeenCalledWith(['m1']);
 		expect(blocking.xack).not.toHaveBeenCalled();
+		expect(blocking.xdel).not.toHaveBeenCalled();
 	});
 
 	it('XAUTOCLAIM으로 회수한 메시지를 재처리하고 성공 시 ack한다', async () => {

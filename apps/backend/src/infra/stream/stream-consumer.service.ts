@@ -143,6 +143,8 @@ export class StreamConsumer implements OnApplicationBootstrap, OnApplicationShut
 
 		await handler(messages);
 		await client.xack(stream, this.groupId, ...ids);
+		// XACK은 PEL에서만 빼고 엔트리는 남기므로, 처리 끝난 엔트리를 지워 스트림 메모리가 쌓이지 않게 한다
+		await client.xdel(stream, ...ids);
 	}
 
 	private async reclaimIdle(stream: string, client: Redis, handler: BatchHandler) {
@@ -169,7 +171,9 @@ export class StreamConsumer implements OnApplicationBootstrap, OnApplicationShut
 
 		if (poison.length) {
 			this.logger.error(`stream '${stream}' 최대 전달 횟수(${STREAM_MAX_DELIVERIES}) 초과로 폐기: ${poison.map(([id]) => id).join(', ')}`);
-			await client.xack(stream, this.groupId, ...poison.map(([id]) => id));
+			const poisonIds = poison.map(([id]) => id);
+			await client.xack(stream, this.groupId, ...poisonIds);
+			await client.xdel(stream, ...poisonIds);
 		}
 		if (retryable.length) await this.processBatch(stream, client, handler, retryable);
 	}
