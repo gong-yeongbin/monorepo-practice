@@ -48,7 +48,7 @@
     "ua-parser-js": "^2.0.10"
   },
   "devDependencies": {
-    "@nestjs/cli": "^11.0.23",
+    "@nestjs/cli": "^11.0.24",
     "@nestjs/microservices": "^11.2.12",
     "@nestjs/schematics": "^11.1.0",
     "@nestjs/testing": "^11.2.12",
