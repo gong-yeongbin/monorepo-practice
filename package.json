@@ -26,7 +26,8 @@
   },
   "pnpm": {
     "overrides": {
-      "effect": "^3.22.1"
+      "effect": "^3.22.1",
+      "terser": "^5.51.3"
     }
   }
 }
