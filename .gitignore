@@ -59,3 +59,6 @@ docs/**/checklist.md
 /LEGACY_DAILY_REPORT.md
 /LEGACY_POSTBACK.md
 /DB_MIGRATION.md
+
+# 커밋 메시지 스킬(commit-message)의 작업 폴더 — 매번 생성되는 임시 산출물
+/_workspace/

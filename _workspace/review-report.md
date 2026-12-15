@@ -1,6 +1,0 @@
-- 판정. PASS
-- 사유.
-  - 형식: `feat(stream): 스트림 컨슈머 기동 시 죽은 컨슈머를 그룹에서 정리` 는 `type(scope): subject` 패턴을 따르고, 제목이 한 줄로 짧으며, 본문은 한글이다(프로젝트 규칙 일치). 제목과 본문 사이에 빈 줄이 있고 Co-Authored-By 줄이 있다.
-  - 범위: 스테이지된 3개 파일(redis-stream.constants.ts, stream-consumer.service.ts, stream-consumer.service.spec.ts)이 모두 apps/backend/src/infra/stream 아래라 scope `stream`과 일치한다. 기능 추가이므로 `feat`도 맞다.
-  - 사실 일치: idle 1시간 이상(STREAM_STALE_CONSUMER_IDLE_MS, `<`면 건너뜀), pending 없음, DELCONSUMER 삭제, pending이 남은 컨슈머와 자기 자신 제외, 실패 시 try/catch로 소비 정상 시작. 모두 diff와 일치하며 초안에 diff에 없는 내용은 없다.
-- 수정 지시. 없음
