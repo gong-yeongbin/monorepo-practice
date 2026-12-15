@@ -52,6 +52,7 @@
 		"@vitejs/plugin-react": "^6.0.3",
 		"@vitest/coverage-v8": "^4.1.10",
 		"jsdom": "^29.1.1",
+		"moment": "^2.31.0",
 		"msw": "^2.15.0",
 		"typescript": "^6.0.3",
 		"vite": "^8.1.5",
