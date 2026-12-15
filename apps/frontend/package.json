@@ -32,7 +32,7 @@
 		"react-copy-to-clipboard": "^5.0.4",
 		"react-csv": "^2.2.2",
 		"react-dom": "^19.2.7",
-		"react-router": "^7.18.1",
+		"react-router": "^7.18.7",
 		"styled-components": "^6.4.4",
 		"styled-normalize": "^8.0.7",
 		"uuid": "^14.0.1",
