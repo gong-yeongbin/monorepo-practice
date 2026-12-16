@@ -27,6 +27,7 @@
   "pnpm": {
     "overrides": {
       "effect": "^3.22.1",
+      "glob": "^14.0.6",
       "terser": "^5.51.3"
     }
   }
